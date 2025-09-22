@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI资讯网</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .news-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .news-item {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .news-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .news-summary {
+            color: #666;
+            margin-bottom: 15px;
+        }
+        .news-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI资讯网</h1>
+            <div>
+                <button class="btn" onclick="loadNews()">加载资讯</button>
+                <button class="btn" onclick="showLogin()">用户登录</button>
+                <button class="btn" onclick="showRegister()">用户注册</button>
+            </div>
+        </header>
+
+        <div id="login-form" style="display:none;">
+            <h2>用户登录</h2>
+            <div class="form-group">
+                <label>用户名:</label>
+                <input type="text" id="login-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>密码:</label>
+                <input type="password" id="login-password" placeholder="请输入密码">
+            </div>
+            <button class="btn" onclick="login()">登录</button>
+            <button class="btn" onclick="hideForms()">取消</button>
+        </div>
+
+        <div id="register-form" style="display:none;">
+            <h2>用户注册</h2>
+            <div class="form-group">
+                <label>用户名:</label>
+                <input type="text" id="register-username" placeholder="请输入用户名">
+            </div>
+            <div class="form-group">
+                <label>邮箱:</label>
+                <input type="email" id="register-email" placeholder="请输入邮箱">
+            </div>
+            <div class="form-group">
+                <label>密码:</label>
+                <input type="password" id="register-password" placeholder="请输入密码">
+            </div>
+            <button class="btn" onclick="register()">注册</button>
+            <button class="btn" onclick="hideForms()">取消</button>
+        </div>
+
+        <div id="news-list" class="news-list">
+            <!-- 资讯列表将在这里显示 -->
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api/v1';
+
+        // 加载资讯列表
+        function loadNews() {
+            fetch(`${API_BASE}/news`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        displayNews(data.data.items);
+                    } else {
+                        alert('加载资讯失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('加载资讯失败');
+                });
+        }
+
+        // 显示资讯列表
+        function displayNews(newsList) {
+            const newsListElement = document.getElementById('news-list');
+            newsListElement.innerHTML = '';
+
+            newsList.forEach(news => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'news-item';
+                newsItem.innerHTML = `
+                    <div class="news-title">${news.title}</div>
+                    <div class="news-summary">${news.summary}</div>
+                    <div class="news-meta">
+                        <span>发布时间: ${new Date(news.created_at).toLocaleString()}</span><br>
+                        <span>浏览量: ${news.view_count}</span>
+                    </div>
+                `;
+                newsListElement.appendChild(newsItem);
+            });
+        }
+
+        // 显示登录表单
+        function showLogin() {
+            hideForms();
+            document.getElementById('login-form').style.display = 'block';
+        }
+
+        // 显示注册表单
+        function showRegister() {
+            hideForms();
+            document.getElementById('register-form').style.display = 'block';
+        }
+
+        // 隐藏所有表单
+        function hideForms() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form').style.display = 'none';
+        }
+
+        // 用户登录
+        function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            fetch(`${API_BASE}/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        alert('登录成功');
+                        hideForms();
+                    } else {
+                        alert('登录失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('登录失败');
+                });
+        }
+
+        // 用户注册
+        function register() {
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+
+            fetch(`${API_BASE}/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, email, password }),
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 0) {
+                        alert('注册成功');
+                        hideForms();
+                    } else {
+                        alert('注册失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('注册失败');
+                });
+        }
+
+        // 页面加载时自动加载资讯
+        window.onload = function() {
+            loadNews();
+        };
+    </script>
+</body>
+</html>

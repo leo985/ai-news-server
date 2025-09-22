@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ainews-deployment
+  labels:
+    app: ainews
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ainews
+  template:
+    metadata:
+      labels:
+        app: ainews
+    spec:
+      containers:
+      - name: ainews
+        image: ainews:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: SERVER_PORT
+          value: "8080"
+        - name: DB_HOST
+          value: "mysql-service"
+        - name: DB_USER
+          value: "root"
+        - name: DB_PASSWORD
+          value: "password"
+        - name: DB_NAME
+          value: "ainews"
+        - name: JWT_SECRET
+          value: "ainews_secret_key"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ainews-service
+spec:
+  selector:
+    app: ainews
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+  type: LoadBalancer

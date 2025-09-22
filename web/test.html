@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI资讯网测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .news-item {
+            border-bottom: 1px solid #eee;
+            padding: 15px 0;
+        }
+        .news-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .news-content {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .news-meta {
+            font-size: 14px;
+            color: #999;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>AI资讯网测试页面</h1>
+    
+    <!-- 用户注册 -->
+    <div class="container">
+        <h2>用户注册</h2>
+        <input type="text" id="regUsername" placeholder="用户名">
+        <input type="email" id="regEmail" placeholder="邮箱">
+        <input type="password" id="regPassword" placeholder="密码">
+        <button onclick="register()">注册</button>
+        <div id="regResult"></div>
+    </div>
+    
+    <!-- 用户登录 -->
+    <div class="container">
+        <h2>用户登录</h2>
+        <input type="email" id="loginEmail" placeholder="邮箱">
+        <input type="password" id="loginPassword" placeholder="密码">
+        <button onclick="login()">登录</button>
+        <div id="loginResult"></div>
+    </div>
+    
+    <!-- 资讯列表 -->
+    <div class="container">
+        <h2>资讯列表</h2>
+        <button onclick="getNewsList()">获取资讯列表</button>
+        <div id="newsList"></div>
+    </div>
+    
+    <!-- 推荐资讯 -->
+    <div class="container">
+        <h2>推荐资讯</h2>
+        <button onclick="getRecommendedNews()">获取推荐资讯</button>
+        <div id="recommendedNews"></div>
+    </div>
+    
+    <script>
+        // 基础URL配置
+        const BASE_URL = 'http://localhost:8080';
+        
+        // 注册功能
+        function register() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            
+            fetch(`${BASE_URL}/api/v1/users/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: username,
+                    email: email,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('regResult');
+                if (data.code === 200) {
+                    resultDiv.innerHTML = '<span class="success">注册成功</span>';
+                } else {
+                    resultDiv.innerHTML = `<span class="error">注册失败: ${data.message}</span>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('regResult').innerHTML = `<span class="error">请求失败: ${error.message}</span>`;
+            });
+        }
+        
+        // 登录功能
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            fetch(`${BASE_URL}/api/v1/users/login`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const resultDiv = document.getElementById('loginResult');
+                if (data.code === 200) {
+                    // 保存token到localStorage
+                    localStorage.setItem('token', data.data.token);
+                    resultDiv.innerHTML = '<span class="success">登录成功</span>';
+                } else {
+                    resultDiv.innerHTML = `<span class="error">登录失败: ${data.message}</span>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('loginResult').innerHTML = `<span class="error">请求失败: ${error.message}</span>`;
+            });
+        }
+        
+        // 获取资讯列表
+        function getNewsList() {
+            fetch(`${BASE_URL}/api/v1/news?page=1&limit=10`)
+            .then(response => response.json())
+            .then(data => {
+                const newsListDiv = document.getElementById('newsList');
+                if (data.code === 200) {
+                    displayNewsList(data.data.news, newsListDiv);
+                } else {
+                    newsListDiv.innerHTML = `<span class="error">获取资讯列表失败: ${data.message}</span>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('newsList').innerHTML = `<span class="error">请求失败: ${error.message}</span>`;
+            });
+        }
+        
+        // 获取推荐资讯
+        function getRecommendedNews() {
+            fetch(`${BASE_URL}/api/v1/news/recommended`)
+            .then(response => response.json())
+            .then(data => {
+                const recommendedNewsDiv = document.getElementById('recommendedNews');
+                if (data.code === 200) {
+                    displayNewsList(data.data.news, recommendedNewsDiv);
+                } else {
+                    recommendedNewsDiv.innerHTML = `<span class="error">获取推荐资讯失败: ${data.message}</span>`;
+                }
+            })
+            .catch(error => {
+                document.getElementById('recommendedNews').innerHTML = `<span class="error">请求失败: ${error.message}</span>`;
+            });
+        }
+        
+        // 显示资讯列表
+        function displayNewsList(newsList, container) {
+            let html = '';
+            newsList.forEach(news => {
+                html += `
+                <div class="news-item">
+                    <div class="news-title">${news.title}</div>
+                    <div class="news-content">${news.content.substring(0, 100)}...</div>
+                    <div class="news-meta">
+                        分类: ${news.category_name || '未分类'} | 
+                        发布时间: ${new Date(news.created_at).toLocaleString()} | 
+                        浏览量: ${news.view_count}
+                    </div>
+                </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

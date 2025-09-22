@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./configs:/root/configs
+      - db_data:/root/data
+
+volumes:
+  db_data:
